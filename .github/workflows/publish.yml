@@ -40,11 +40,17 @@ jobs:
       - name: checkout 
         uses: actions/checkout@v4
 
-      - name: set version
+      - name: Reuse the version already prepared on main
         id: version
-        uses: miyako/4D/.github/actions/component-version@v1
-        with:
-          mode: ${{ steps.configure.outputs.mode }}
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import plistlib; print(plistlib.load(open("Info.plist","rb"))["CFBundleShortVersionString"])')
+          {
+            echo "version=$version"
+            echo "previous_version=$version"
+            echo "tag=$version"
+          } >> "$GITHUB_OUTPUT"
+          echo "COMPONENT_VERSION_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: get tool version
         id: tool
